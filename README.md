@@ -1,17 +1,26 @@
 # A Maze Thing (Labyrinthe Duel)
 
-Jeu de duel de labyrinthes à 2 joueurs en hotseat, en un seul fichier HTML autonome (vanilla JS, aucune dépendance, musique de fond intégrée).
+Deux joueurs se partagent un écran. Chacun construit un labyrinthe en secret pour l’autre. Le premier à trouver la sortie du labyrinthe adverse remporte le duel.
 
-## Jouer
+## Jouer à la v0.11 — La Crypte des braises
 
-Ouvrir `labyrinthe-duel-v0-10.html` dans un navigateur (double-clic suffit).
+[Télécharger le jeu en HTML](https://raw.githubusercontent.com/pgirard342453-creator/amazething/main/labyrinthe-duel-v0-11.html) et ouvrir le fichier dans un navigateur. Si le navigateur affiche le code, enregistrer la page avec l’extension .html. Les images, les polices et la musique sont intégrées au fichier. Le jeu fonctionne hors ligne.
 
-## Version actuelle : 0.10
+Utiliser la croix directionnelle ou les flèches du clavier pour se déplacer. Pour confirmer un tour, appuyer sur Entrée ou sur la barre d’espace.
+
+## Versions
 
 | Fichier | Version | Description |
 | --- | --- | --- |
-| `labyrinthe-duel-v0-10.html` | 0.10 | Dernière version : option « Monstre en mouvement » |
+| [labyrinthe-duel-v0-11.html](labyrinthe-duel-v0-11.html) | 0.11 | La Crypte des braises · [Notes de version](notes-de-version-0.11.md) |
+| [labyrinthe-duel-v0-10.html](labyrinthe-duel-v0-10.html) | 0.10 | Monstres en mouvement |
 | Bibliothèque Maze.io | 0.9, 0.8, POC | Versions précédentes conservées dans la bibliothèque Mistral |
+
+### v0.11 — La Crypte des braises (15/12/2026)
+
+- Refonte en pixel art du plateau, des explorateurs et des écrans de jeu.
+- Animations de déplacement, de collision et de téléportation.
+- Zoom sur les grandes grilles et accès à la légende et au journal à la demande.
 
 ### v0.10 — Monstres en mouvement (14/12/2026)
 
@@ -28,4 +37,4 @@ Ouvrir `labyrinthe-duel-v0-10.html` dans un navigateur (double-clic suffit).
 
 ## Notes de version
 
-Les notes de version détaillées sont disponibles dans le workspace Notion du projet (page « Versions ») et dans la Bibliothèque Maze.io.
+Les [notes de la v0.11](notes-de-version-0.11.md) sont aussi disponibles dans la page « Versions » du projet Notion.
