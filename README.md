@@ -1,20 +1,22 @@
 # A Maze Thing
 
-[Jouer en ligne](https://a-maze-thing.nicetoucan32.chatgpt.site/) · [Notes de la v0.12](notes-de-version-0.12.md) · [Code source](v0.12/)
+[Jouer en ligne](https://a-maze-thing.nicetoucan32.chatgpt.site/) · [Notes de la v0.13](notes-de-version-0.13.md) · [Code source](v0.13/)
 
 Chacun construit un labyrinthe secret pour son adversaire. Le premier à trouver la sortie du labyrinthe adverse remporte le duel.
 
-## Jouer à la v0.12
+## Jouer à la v0.13
 
-- **Hot Seat** permet de se passer un même appareil. Pour jouer hors ligne, [téléchargez le fichier HTML](https://raw.githubusercontent.com/pgirard342453-creator/amazething/main/labyrinthe-duel-v0-12.html) et ouvrez-le dans un navigateur. Les illustrations, la musique et les polices sont intégrées.
-- **Créer une partie en ligne** permet de choisir les règles et d’envoyer un code, un lien ou un QR code. L’invité peut aussi saisir le code dans **Rejoindre une partie**. Les deux joueurs ont 10 minutes pour construire leurs labyrinthes puis 48 heures par tour.
+- **Hot Seat** permet de se passer un même appareil. Pour jouer hors ligne, [téléchargez le fichier HTML](https://raw.githubusercontent.com/pgirard342453-creator/amazething/main/labyrinthe-duel-v0-13.html) et ouvrez-le dans un navigateur. Les illustrations, la musique et les polices sont intégrées.
+- **Créer une partie en ligne** permet de choisir les règles et d’envoyer un code, un lien ou un QR code. L’invité peut aussi saisir le code dans **Rejoindre une partie**. Dès que l’invité rejoint la partie, les deux joueurs ont 24 h pour construire leurs labyrinthes, puis 48 h par tour.
 - **Reprendre une partie** retrouve les sauvegardes du navigateur sur cet appareil. Plusieurs duels sont possibles en parallèle. Sans compte, la reprise en ligne dépend de la clé conservée dans ce navigateur.
+
+En ligne, choisissez **Adversaire** pour voir la position de votre rival dans le labyrinthe que vous avez construit. Revenez sur **Mon parcours** pour jouer. Dans les réglages, touchez le **i** à côté de **Monstres mobiles** pour comparer les deux comportements.
 
 Utilisez la croix directionnelle ou les flèches du clavier. En ligne, la main passe automatiquement après chaque tentative. En Hot Seat, confirmez le résultat avec le bouton, la touche Entrée ou la barre d’espace.
 
 ## Développement
 
-Le dossier [v0.12](v0.12/) contient le client, le serveur, le schéma SQLite et les tests. Depuis ce dossier, avec Node.js 24 et npm, exécutez les commandes suivantes.
+Le dossier [v0.13](v0.13/) contient le client, le serveur, le schéma SQLite et les tests. Depuis ce dossier, avec Node.js 24 et npm, exécutez les commandes suivantes.
 
 ```sh
 npm ci
@@ -30,6 +32,7 @@ Le déploiement utilise un Worker et une base D1 liée sous le nom `DB`. La comm
 
 | Fichier | Version | Description |
 | --- | --- | --- |
+| [labyrinthe-duel-v0-13.html](labyrinthe-duel-v0-13.html) | 0.13 | Construction en 24 h, suivi du duel et aide sur les monstres · [Notes de version](notes-de-version-0.13.md) |
 | [labyrinthe-duel-v0-12.html](labyrinthe-duel-v0-12.html) | 0.12 | Duels en ligne et sauvegardes · [Notes de version](notes-de-version-0.12.md) |
 | [labyrinthe-duel-v0-11.html](labyrinthe-duel-v0-11.html) | 0.11 | La Crypte des braises · [Notes de version](notes-de-version-0.11.md) |
 | [labyrinthe-duel-v0-10.html](labyrinthe-duel-v0-10.html) | 0.10 | Monstres en mouvement |
@@ -56,4 +59,4 @@ Le déploiement utilise un Worker et une base D1 liée sous le nom `DB`. La comm
 
 ## Notes de version
 
-Les [notes de la v0.12](notes-de-version-0.12.md) et les [notes de la v0.11](notes-de-version-0.11.md) sont aussi disponibles dans la page « Versions » du projet Notion.
+Les [notes de la v0.13](notes-de-version-0.13.md), les [notes de la v0.12](notes-de-version-0.12.md) et les [notes de la v0.11](notes-de-version-0.11.md) sont aussi disponibles dans la page « Versions » du projet Notion.
