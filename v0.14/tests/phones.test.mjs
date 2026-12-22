@@ -1,0 +1,183 @@
+import {test} from 'node:test';
+import {JSDOM} from 'jsdom';
+import {runInContext} from 'node:vm';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import worker from '../dist/server/index.js';
+import {database} from '../scripts/sqlite.mjs';
+const DB=database();
+const sleep=()=>new Promise(resolve=>setTimeout(resolve,1));
+function phone(t,opts={}){
+  const read=p=>fs.readFileSync(p,'utf8');
+  const html=read(opts.local?'.local/labyrinthe-duel-v0-14.html':'client/index.html');
+  const dom=new JSDOM(html,{url:'https://test.site/'+(opts.url||''),runScripts:'outside-only',pretendToBeVisual:true});
+  const w=dom.window,d=w.document;
+  t.after(()=>w.close());
+  w.scrollTo=()=>{};w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.pause=()=>{};
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false};
+  w.AbortController=AbortController;w.setInterval=()=>{};
+  w.fetch=(url,req)=>{
+    if(opts.offline)throw Error('offline');
+    const request=new Request('https://test.site'+url,req);
+    if(opts.user)request.headers.set('oai-authenticated-user-id',opts.user);
+    return worker.fetch(request,{DB});
+  };
+  if(opts.journal)Object.assign(w.sessionStorage,opts.journal);
+  if(opts.saved)Object.assign(w.localStorage,opts.saved);
+  const run=js=>runInContext(js,dom.getInternalVMContext());
+  for(const s of d.scripts)run(s.src?read('client/'+s.getAttribute('src')):s.textContent);
+  const get=sel=>d.querySelector(sel);
+  const phase=s=>assert.equal(d.body.dataset.phase,s,get('#toast')?.textContent);
+  const click=async sel=>{
+    await run('accountReady');
+    const el=get(sel);assert.ok(el,sel+' missing in '+run('S.phase'));assert.ok(!el.disabled,'Disabled '+sel);
+    el.click();for(let i=0;i<100&&run('pending');i++)await sleep();
+    assert.equal(run('pending'),false);
+  };
+  const settle=async()=>{
+    await run('accountReady');await run('refreshing');
+    for(let i=0;i<200&&run('waitingForCloud()||inFlight.size');i++)await sleep();
+    assert.ok(!run('waitingForCloud()'),run('current?.error')||get('#toast')?.textContent);
+  };
+  return {run,get,phase,click,settle,cell:(x,y)=>click('[data-cell="'+x+','+y+'"]'),saved:()=>({...w.localStorage}),
+    refresh:()=>run("sync(current,'read')")};
+}
+test('Two devices, lobby and link, draft sync, undo, multiple saves, resume, victory and rematch',async t=>{
+  let a=phone(t);const create=async user=>{
+    await user.click('#create');user.run('Object.assign(config,{wallTarget:0,monsterTarget:0})');
+    await user.click('#startBtn');user.phase('lobby');assert.ok(user.get('.qr svg'));
+    return user.run('current.id');
+  };
+  const id=await create(a);
+  const b=phone(t,{url:'?join='+id});b.phase('join');assert.equal(b.get('#joinCode').value,id);await b.click('#joinNow');
+  await a.refresh();a.phase('build');b.phase('build');
+  await a.cell(0,0);await a.run("sync(current,'draft',{maze:current.draft})");
+  a=phone(t,{saved:a.saved()});
+  await a.click('#list');await a.click('[data-open="'+id+'"]');a.phase('build');assert.equal(a.run('S.buildStep'),'goal');
+  await a.cell(1,0);await a.click('#validate');a.phase('waiting');await a.click('#undo');a.phase('build');
+  await a.click('#menu');await a.click('#home');const id2=await create(a);assert.notEqual(id,id2);
+  await a.click('#home');await a.click('#list');assert.equal(a.run('sessions.size'),2);
+  await a.click('[data-open="'+id+'"]');
+  await b.cell(0,0);await b.cell(1,0);await b.click('#validate');await a.click('#validate');await b.refresh();
+  a.phase('play');b.phase('play');
+  const [first,other]=a.run('myTurn()')?[a,b]:[b,a];
+  assert.ok(other.get('[data-dir="N"]').disabled);
+  await other.click('[data-view="rival"]');
+  assert.ok(other.get('.pawn .hero'+first.run('S.active')));
+  assert.equal(other.get('.pawn').style.top,'0%');
+  assert.ok(!other.get('[data-dir]'));
+  await first.click('[data-dir="S"]');await other.refresh();
+  assert.equal(other.get('.pawn').style.top,'12.5%');
+  assert.equal(other.get('[data-view=rival]').getAttribute('aria-pressed'),'true');
+  assert.ok(!other.get('.trail'));assert.ok(!other.get('[data-dir]'));
+  other.run("window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))");
+  assert.equal(other.run('pending'),false);assert.equal(other.run('S.turns'),1);
+  await other.click('#backToMe');
+  assert.equal(other.get('.pawn').style.top,'0%');
+  assert.ok(other.get('.pawn .hero'+other.run('S.active')));
+  first.run('delete current.view.watch; storeGame(current)');
+  const legacy=phone(t,{saved:first.saved()});
+  await legacy.click('#list');await legacy.click('[data-open="'+id+'"]');await legacy.refresh();
+  assert.ok(legacy.get('[data-view=rival]'));
+  assert.ok(first.get('[data-dir="N"]').disabled);await other.click('[data-dir="E"]');
+  await first.refresh();first.phase('end');other.phase('end');await first.click('#maps');await first.click('[data-map="1"]');await first.click('#close');
+  await first.click('#fresh');await other.refresh();await other.click('#accept');other.phase('build');await first.refresh();first.phase('build');
+});
+test('Hot Seat restored in the standalone file',async t=>{
+  const a=phone(t,{local:true});await a.click('#playBtn');await a.click('#startBtn');await a.click('#ready');await a.cell(1,2);
+  const b=phone(t,{local:true,saved:a.saved()});await b.click('#list');await b.click('[data-open]');b.phase('build');assert.equal(b.run('S.mazes[0].start.y'),2);
+});
+test('Monster help opens independently by touch or keyboard and closes on Escape or outside click',async t=>{
+  for(const local of [true,false]){
+    const user=phone(t,{local});await user.click(local?'#playBtn':'#create');
+    const tip=()=>user.get('#monsterTip'),toggle=()=>user.get('#mmToggle');
+    assert.ok(tip().hidden);
+    await user.click('#monsterHelp');
+    assert.ok(!tip().hidden);assert.match(tip().textContent,/au hasard/);assert.match(tip().textContent,/Cachés/);
+    assert.equal(toggle().getAttribute('aria-checked'),'false');
+    user.run("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
+    user.phase('config');assert.ok(tip().hidden);
+    user.get('#monsterHelp').focus();assert.ok(!tip().hidden);
+    user.get('.setup h1').click();assert.ok(tip().hidden);
+    await user.click('#mmToggle');assert.equal(toggle().getAttribute('aria-checked'),'true');
+    await user.click('[data-step="monsterTarget"][data-d="-1"]');
+    assert.ok(toggle().disabled);await user.click('#monsterHelp');assert.ok(!tip().hidden);
+    await user.click('#monsterHelp');assert.ok(tip().hidden);
+  }
+});
+
+test('Guest mode, explicit import, second device, authenticated changes and account isolation',async t=>{
+  const guest=phone(t);await guest.click('#account');
+  assert.equal(guest.get('#signin').getAttribute('target'),'_top');
+  assert.match(guest.get('#signin').href,/signin-with-chatgpt\?return_to=/);
+  await guest.click('#home');await guest.click('#playBtn');await guest.click('#startBtn');
+  await guest.click('#ready');await guest.cell(0,0);
+  const local=guest.saved(),id=guest.run('current.id');
+  const a=phone(t,{user:'test-1',url:'?account=1',saved:local});
+  await a.settle();a.phase('account');assert.equal(a.run('sessions.size'),0);
+  assert.match(a.get('#logout').href,/signout-with-chatgpt/);
+  await a.click('[data-import]');assert.equal(a.run('sessions.size'),1);
+  await a.click('#list');await a.click('[data-open]');a.phase('build');
+  await a.cell(2,2);await a.settle();assert.deepEqual(a.saved(),local);
+  const b=phone(t,{user:'test-1'});await b.settle();await b.click('#list');
+  await b.click('[data-open="'+id+'"]');b.phase('build');
+  assert.equal(b.run('S.mazes[0].goal.y'),2);assert.deepEqual(b.saved(),{});
+  const stranger=phone(t,{user:'test-2'});await stranger.settle();
+  assert.equal(stranger.run('sessions.size'),0);
+  await b.click('#menu');await b.click('#home');await b.click('#list');
+  await b.click('[data-forget]');await b.click('[data-remove]');await b.settle();
+  assert.equal(b.run('sessions.size'),0);
+  const guest2=phone(t,{saved:local});await guest2.click('#list');await guest2.click('[data-open]');
+  assert.equal(guest2.run('S.mazes[0].goal'),null);
+});
+test('Hot Seat sync preserves two conflicting versions and resumes the turn on another device',async t=>{
+  const user='two-writers',a=phone(t,{user});
+  await a.click('#playBtn');a.run('Object.assign(config,{wallTarget:0,monsterTarget:0})');
+  await a.click('#startBtn');await a.click('#ready');await a.cell(0,0);await a.settle();
+  const b=phone(t,{user});await b.click('#list');await b.click('[data-open]');await b.settle();
+  await a.cell(1,0);await a.click('#validate');await a.click('#ready');await a.cell(0,0);
+  await a.cell(1,0);await a.click('#validate');await a.click('#ready');
+  await a.click('[data-dir="S"]');await a.settle();
+  await b.cell(4,4);await b.settle();
+  const c=phone(t,{user});await c.settle();
+  assert.equal(c.run('sessions.size'),2);
+  assert.equal(c.run("ordered().find(s=>s.state.phase==='build').state.mazes[0].goal.x"),4);
+  await c.click('#list');await c.click('[data-open="'+a.run('current.id')+'"]');
+  c.phase('moveResult');assert.equal(c.run('S.turns'),1);
+  await c.click('#ack');await c.click('#ready');await c.click('[data-dir="E"]');await c.click('#ack');
+  c.phase('end');await c.settle();
+});
+test('Account duel is playable across devices without a browser key and can face a guest',async t=>{
+  const user='host',host=phone(t,{user});await host.click('#create');
+  host.run('Object.assign(config,{wallTarget:0,monsterTarget:0})');
+  await host.click('#startBtn');host.phase('lobby');
+  const id=host.run('current.id');assert.deepEqual(host.saved(),{});
+  const other=phone(t,{url:'?join='+id});await other.click('#joinNow');
+  await host.refresh();host.phase('build');await host.cell(0,0);
+  await host.run("sync(current,'draft',{maze:current.draft})");
+  const second=phone(t,{user});await second.click('#list');await second.click('[data-open]');
+  second.phase('build');assert.equal(second.run('S.buildStep'),'goal');
+  assert.equal(second.run('current.key'),undefined);await second.cell(1,0);await second.click('#validate');
+  await other.cell(0,0);await other.cell(1,0);await other.click('#validate');
+  await second.refresh();second.phase('play');other.phase('play');
+  const remote=phone(t,{user:'invited',saved:other.saved()});await remote.click('#account');await remote.settle();
+  await remote.click('[data-import]');await remote.click('#list');await remote.click('[data-open]');
+  assert.equal(remote.run('remote().seat'),1);
+  const move=second.run('myTurn()')?second:remote;
+  await move.click('[data-dir="E"]');move.phase('end');await host.refresh();host.phase('end');
+  const restored=phone(t,{user:'invited'});await restored.click('#list');await restored.click('[data-open]');restored.phase('end');
+  assert.equal(restored.run('S.winner'),host.run('S.winner'));
+  await Promise.all([host,second,other,remote,restored].map(device=>device.settle()));
+});
+test('Account journal retries after network failure and stays separate from guest storage',async t=>{
+  const opts={user:'offline-login'},a=phone(t,opts);await a.click('#playBtn');opts.offline=true;
+  await a.click('#startBtn');await a.click('#ready');await a.cell(3,3);
+  assert.deepEqual(a.saved(),{});assert.ok(a.run('waitingForCloud()'));
+  const journal=JSON.parse(a.run('JSON.stringify(sessionStorage)'));
+  const b=phone(t,{user:opts.user,journal});await b.settle();await b.click('#list');await b.click('[data-open]');
+  assert.equal(b.run('S.mazes[0].start.x'),3);
+  const anonymous=phone(t,{journal});await anonymous.settle();assert.equal(anonymous.run('sessions.size'),0);
+  const offline=phone(t,{offline:true});await offline.click('#playBtn');await offline.click('#startBtn');
+  assert.equal(Object.keys(offline.saved()).length,1);
+});
