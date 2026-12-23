@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797883836293,
+      "tag": "0000_rare_stephen_strange",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797964406480,
+      "tag": "0001_nostalgic_vulture",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798024142854,
+      "tag": "0002_brainy_la_nuit",
+      "breakpoints": true
+    }
+  ]
+}
