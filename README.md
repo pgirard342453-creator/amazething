@@ -1,14 +1,15 @@
 # A Maze Thing
 
-[Jouer en ligne](https://a-maze-thing.nicetoucan32.chatgpt.site/) · [Notes de la v0.14](notes-de-version-0.14.md) · [Code source](v0.14/)
+[Jouer en ligne](https://a-maze-thing.nicetoucan32.chatgpt.site/) · [Notes de la v0.15](notes-de-version-0.15.md) · [Code source](v0.15/)
 
-Chacun construit un labyrinthe secret pour son adversaire. Le premier à trouver la sortie du labyrinthe adverse remporte le duel.
+Explorez huit mondes en solo ou affrontez un ami. En duel, chacun construit un labyrinthe secret pour son adversaire. Le premier à trouver la sortie du labyrinthe adverse remporte le duel.
 
-## Jouer à la v0.14
+## Jouer à la v0.15
 
-- **Hot Seat** permet de se passer un même appareil. Pour jouer hors ligne, [téléchargez le fichier HTML](https://raw.githubusercontent.com/pgirard342453-creator/amazething/main/labyrinthe-duel-v0-14.html) et ouvrez-le dans un navigateur. Les illustrations, la musique et les polices sont intégrées.
+- **Aventure solo** ouvre la carte des 20 niveaux des Échos de la crypte. Récupérez jusqu’à 60 étoiles en explorant les huit mondes. Dès le niveau 4, vous pouvez créer un écho avec **E** et attendre avec la **barre d’espace**. Sur téléphone, glissez sur le plateau ou utilisez les boutons. Retrouvez votre niveau en cours depuis la carte.
+- **Hot Seat** permet de se passer un même appareil. Pour jouer hors ligne, [téléchargez le fichier HTML](https://raw.githubusercontent.com/pgirard342453-creator/amazething/main/labyrinthe-duel-v0-15.html) et ouvrez-le dans un navigateur. Les illustrations, la musique, les polices et la campagne solo sont intégrées.
 - **Créer une partie en ligne** permet de choisir les règles et d’envoyer un code, un lien ou un QR code. L’invité peut aussi saisir le code dans **Rejoindre une partie**. Dès que l’invité rejoint la partie, les deux joueurs ont 24 h pour construire leurs labyrinthes, puis 48 h par tour.
-- **Connexion** ouvre la connexion ChatGPT, qui propose Google et Apple. Les parties Hot Seat et en ligne sont associées au compte. Pour ajouter des parties existantes, ouvrez **Mon compte** sur le navigateur d’origine puis choisissez **Importer**.
+- **Connexion** ouvre la connexion ChatGPT, qui propose Google et Apple. Les progrès en solo, les parties Hot Seat et les duels en ligne sont associées au compte. Pour ajouter des parties existantes, ouvrez **Mon compte** sur le navigateur d’origine puis choisissez **Importer**.
 - **Reprendre une partie** retrouve les sauvegardes du compte sur un deuxième appareil. Sans compte, vous pouvez jouer immédiatement et reprendre vos parties sur le même navigateur.
 
 En ligne, choisissez **Adversaire** pour voir la position de votre rival dans le labyrinthe que vous avez construit. Revenez sur **Mon parcours** pour jouer. Dans les réglages, touchez le **i** à côté de **Monstres mobiles** pour comparer les deux comportements.
@@ -17,7 +18,7 @@ Utilisez la croix directionnelle ou les flèches du clavier. En ligne, la main p
 
 ## Développement
 
-Le dossier [v0.14](v0.14/) contient le client, le serveur, le schéma SQLite et les tests. Depuis ce dossier, avec Node.js 24 et npm, exécutez les commandes suivantes.
+Le dossier [v0.15](v0.15/) contient le client, le serveur, le schéma SQLite et les tests. Depuis ce dossier, avec Node.js 24 et npm, exécutez les commandes suivantes.
 
 ```sh
 npm ci
@@ -35,6 +36,7 @@ Le déploiement utilise un Worker et une base D1 liée sous le nom `DB`. La comm
 
 | Fichier | Version | Description |
 | --- | --- | --- |
+| [labyrinthe-duel-v0-15.html](labyrinthe-duel-v0-15.html) | 0.15 | Les Échos de la crypte · 20 niveaux solo · [Notes de version](notes-de-version-0.15.md) |
 | [labyrinthe-duel-v0-14.html](labyrinthe-duel-v0-14.html) | 0.14 | Sauvegardes entre appareils, import et mode invité · [Notes de version](notes-de-version-0.14.md) |
 | [labyrinthe-duel-v0-13.html](labyrinthe-duel-v0-13.html) | 0.13 | Construction en 24 h, suivi du duel et aide sur les monstres · [Notes de version](notes-de-version-0.13.md) |
 | [labyrinthe-duel-v0-12.html](labyrinthe-duel-v0-12.html) | 0.12 | Duels en ligne et sauvegardes · [Notes de version](notes-de-version-0.12.md) |
@@ -63,4 +65,4 @@ Le déploiement utilise un Worker et une base D1 liée sous le nom `DB`. La comm
 
 ## Notes de version
 
-Les [notes de la v0.14](notes-de-version-0.14.md), les [notes de la v0.13](notes-de-version-0.13.md), les [notes de la v0.12](notes-de-version-0.12.md) et les [notes de la v0.11](notes-de-version-0.11.md) sont aussi disponibles dans la page « Versions » du projet Notion.
+Les [notes de la v0.15](notes-de-version-0.15.md), les [notes de la v0.14](notes-de-version-0.14.md), les [notes de la v0.13](notes-de-version-0.13.md), les [notes de la v0.12](notes-de-version-0.12.md) et les [notes de la v0.11](notes-de-version-0.11.md) sont aussi disponibles dans la page « Versions » du projet Notion.
